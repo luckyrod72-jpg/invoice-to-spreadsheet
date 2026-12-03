@@ -1,0 +1,14 @@
+Invoice File ID,Invoice File Name,Status,Vendor,Vendor Address,Invoice Number,Invoice Date,Due Date,Line Items,Line Item Count,Subtotal,Tax,Total,Amount Due,Parsed At,Notes
+DUMMY_FILE_ID_A,test-invoice-A-juniper-hollow.pdf,Parsed,Juniper Hollow Office Supply,"412 Fictional Way, Reno, NV 89500",JH-1042,2026-11-03,2026-12-03,"Copy paper, 8.5x11, case of 10 reams | 4 x 48.99 = 195.96
+Black toner cartridge, high yield | 2 x 89.50 = 179.00
+Desk organizer, mesh, 5 compartment | 3 x 14.25 = 42.75",3,417.71,34.46,452.17,452.17,2026-12-02 12:51,"Terms: Net 30. Dates are printed as 11/03/2026 and 12/03/2026 and were read as MM/DD/YYYY (US vendor); this matches the Net 30 terms. Sales tax is 8.25%. No deposits or payments are shown, so amount_due equals total. The document is marked as a test document with a fictional vendor and buyer."
+DUMMY_FILE_ID_B,test-invoice-B-copperleaf.pdf,Parsed,Copperleaf Facilities Services,"88 Placeholder Blvd, Unit 12, Las Cruces, NM 88000",CFS-2026-0187,2026-11-14,2026-11-29,"Monthly janitorial service - November | 1 x 1250.00 = 1250.00
+Carpet deep clean, conference rooms | 3 x 175.00 = 525.00
+Window washing, exterior, 2 floors | 1 x 420.00 = 420.00
+Restroom supply restock | 1 x 96.40 = 96.40
+Floor wax and buff, lobby (sq ft) | 850 x 0.35 = 297.50
+After-hours service surcharge | 2 x 65.00 = 130.00",6,2718.9,0,2718.9,2718.9,2026-12-02 12:51,"Terms: Net 15 (due date 2026-11-29 is printed on the invoice). Tax is $0.00; invoice states services are not taxable in this test jurisdiction. No deposits or payments shown, so amount due equals total. Currency is not explicitly stated; USD is inferred from the $ symbols and US addresses. The document is marked as a test document with a fictional vendor and buyer. Line items sum to the subtotal."
+DUMMY_FILE_ID_C,test-invoice-C-quillmark-scanned.pdf,Parsed,Quillmark Print Studio,"7 Imaginary Ln, Flagstaff, AZ 86000",QPS 3391,2026-11-21,,"Business cards, 2-sided, 500 ct | 2 x 64.00 = 128.00
+Vinyl banner 3x8 ft w/ grommets | 1 x 189.00 = 189.00
+Rush fee | 1 x 40.00 = 40.00
+Design proof revisions (hourly) | 1.5 x 55.00 = 82.50",4,439.5,26.37,465.87,265.87,2026-12-02 12:51,"Due date is 'Upon receipt' (no calendar date). Sales tax is 6%. Less deposit received: 200.00. Footer says '50% deposit received 11/10 - balance due on pickup' (note: 200.00 is not exactly 50% of the 465.87 total). Invoice number is printed as 'QPS 3391' in a noisy scan; a hyphen between QPS and 3391 may be obscured. Currency assumed USD from the $ symbols and US addresses; no currency code is printed. Document is marked as a test document with a fictional vendor and buyer. Bill-to: Desert Pine Test Co. (fictional), 900 Sample Ave, Suite 4, Henderson, NV 89000."
