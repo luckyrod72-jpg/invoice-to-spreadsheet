@@ -1,0 +1,227 @@
+{
+  "name": "PDF Invoice → Spreadsheet",
+  "flow": [
+    {
+      "id": 1,
+      "module": "google-sheets:filterRows",
+      "version": 2,
+      "parameters": {
+        "__IMTCONN__": 0
+      },
+      "mapper": {
+        "from": "drive",
+        "valueRenderOption": "FORMATTED_VALUE",
+        "dateTimeRenderOption": "FORMATTED_STRING",
+        "limit": "10",
+        "spreadsheetId": "YOUR_SPREADSHEET_ID",
+        "sheetId": "Queue",
+        "includesHeaders": true,
+        "tableFirstRow": "A1:Z1",
+        "sortOrder": "asc",
+        "filter": [
+          [
+            {
+              "a": "C",
+              "b": "Unparsed",
+              "o": "text:equal"
+            }
+          ]
+        ]
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 2,
+      "module": "http:ActionGetFile",
+      "version": 3,
+      "parameters": {
+        "handleErrors": false
+      },
+      "mapper": {
+        "url": "https://drive.google.com/uc?export=download&id={{1.`0`}}",
+        "method": "get",
+        "serializeUrl": false,
+        "shareCookies": false
+      },
+      "metadata": {
+        "designer": {
+          "x": 300,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 3,
+      "module": "anthropic-claude:createAMessage",
+      "version": 1,
+      "parameters": {
+        "__IMTCONN__": 0
+      },
+      "mapper": {
+        "model": "claude-sonnet-5-5",
+        "max_tokens": 2048,
+        "messages": [
+          {
+            "role": "user",
+            "inputType": "multiple",
+            "content": [
+              {
+                "type": "document",
+                "pdfFileName": "{{1.`1`}}",
+                "pdfFileData": "{{2.data}}"
+              },
+              {
+                "type": "text",
+                "text": "You extract data from a vendor invoice PDF for a bookkeeper. The PDF is attached; it may be a clean digital file or a scan.\n\nReturn ONLY a JSON object. No code fences, no commentary. The first character of your reply must be {. Use exactly these keys:\n- vendor_name: string, the business that issued the invoice (never the bill-to customer)\n- vendor_address: string, the vendor's postal address on one line (not email or phone)\n- invoice_number: string, as printed, without the label (e.g. \"Invoice #\")\n- invoice_date: string in YYYY-MM-DD\n- due_date: string in YYYY-MM-DD, or null if the invoice gives no calendar due date (e.g. \"Upon receipt\", \"Net 30\" with no date)\n- currency: ISO code, e.g. \"USD\"\n- line_items: array of objects {\"description\": string, \"quantity\": number, \"unit_price\": number, \"amount\": number}\n- line_items_text: one line per item, formatted \"description | qty x unit_price = amount\", lines joined with a newline\n- subtotal: number\n- tax: number (0 if no tax is charged)\n- total: number, the invoice total before any deposits or payments are subtracted\n- amount_due: number, the balance still owed after any deposits or payments shown; equals total if none are shown\n- notes: string, anything a bookkeeper should know that does not fit the fields above (payment terms that are not a date, deposits, anything you could not read); \"\" if nothing\n\nAll money values are plain numbers: no currency symbols, no thousands separators.\nNever guess. If a value is missing or unreadable, use null and say so in notes."
+              }
+            ]
+          }
+        ]
+      },
+      "metadata": {
+        "designer": {
+          "x": 600,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 4,
+      "module": "json:ParseJSON",
+      "version": 1,
+      "parameters": {
+        "type": ""
+      },
+      "mapper": {
+        "json": "{{trim(replace(replace(3.rawResponse; \"```json\"; emptystring); \"```\"; emptystring))}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 900,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 5,
+      "module": "util:SetVariables",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "scope": "roundtrip",
+        "variables": [
+          {
+            "name": "vendor",
+            "value": "{{trim(4.vendor_name)}}"
+          },
+          {
+            "name": "vendorAddress",
+            "value": "{{trim(4.vendor_address)}}"
+          },
+          {
+            "name": "invoiceNumber",
+            "value": "{{trim(4.invoice_number)}}"
+          },
+          {
+            "name": "invoiceDate",
+            "value": "{{if(4.invoice_date; formatDate(parseDate(4.invoice_date; \"YYYY-MM-DD\"); \"YYYY-MM-DD\"); emptystring)}}"
+          },
+          {
+            "name": "dueDate",
+            "value": "{{if(4.due_date; formatDate(parseDate(4.due_date; \"YYYY-MM-DD\"); \"YYYY-MM-DD\"); emptystring)}}"
+          },
+          {
+            "name": "lineItemCount",
+            "value": "{{length(4.line_items)}}"
+          },
+          {
+            "name": "subtotal",
+            "value": "{{parseNumber(4.subtotal; \".\")}}"
+          },
+          {
+            "name": "tax",
+            "value": "{{parseNumber(ifempty(4.tax; 0); \".\")}}"
+          },
+          {
+            "name": "total",
+            "value": "{{parseNumber(4.total; \".\")}}"
+          },
+          {
+            "name": "amountDue",
+            "value": "{{parseNumber(ifempty(4.amount_due; 4.total); \".\")}}"
+          }
+        ]
+      },
+      "metadata": {
+        "designer": {
+          "x": 1200,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 6,
+      "module": "google-sheets:updateRow",
+      "version": 2,
+      "parameters": {
+        "__IMTCONN__": 0
+      },
+      "mapper": {
+        "mode": "select",
+        "valueInputOption": "USER_ENTERED",
+        "from": "drive",
+        "spreadsheetId": "/YOUR_SPREADSHEET_ID",
+        "sheetId": "Queue",
+        "rowNumber": "{{1.`__ROW_NUMBER__`}}",
+        "includesHeaders": true,
+        "useColumnHeaders": false,
+        "values": {
+          "2": "Parsed",
+          "3": "{{5.vendor}}",
+          "4": "{{5.vendorAddress}}",
+          "5": "{{5.invoiceNumber}}",
+          "6": "{{5.invoiceDate}}",
+          "7": "{{5.dueDate}}",
+          "8": "{{4.line_items_text}}",
+          "9": "{{5.lineItemCount}}",
+          "10": "{{5.subtotal}}",
+          "11": "{{5.tax}}",
+          "12": "{{5.total}}",
+          "13": "{{5.amountDue}}",
+          "14": "{{formatDate(now; \"YYYY-MM-DD HH:mm\")}}",
+          "15": "{{4.notes}}"
+        }
+      },
+      "metadata": {
+        "designer": {
+          "x": 1500,
+          "y": 0
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "instant": false,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "autoCommitTriggerLast": true,
+      "sequential": false,
+      "slots": null,
+      "confidential": false,
+      "dataloss": false,
+      "dlq": false,
+      "freshVariables": false
+    },
+    "designer": {
+      "orphans": []
+    }
+  }
+}
