@@ -26,7 +26,3 @@ Make · Google Sheets · Google Drive · Anthropic Claude
 ## What a client version looks like
 
 Your invoices arriving through an authenticated Drive watch folder or straight from email attachments, on a schedule instead of a manual run — with rows that need a human (blank amounts, totals that don't add up, anything unreadable) flagged for review instead of trusted silently, and your bookkeeper named as the person who signs off the exceptions. Automation fills the sheet; a person is accountable for what gets paid from it.
-
----
-
-Implemented from the Maker Zero curriculum by Nick Saraev. Built, tested, and documented by Roderick Adams.
